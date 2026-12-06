@@ -3,6 +3,8 @@ interface Doc { _id?: string; position?: number }
 export interface Settings {
   name: string; role: string; tagline: string; available: string; email: string;
   links: { label: string; href: string }[];
+  keyboardTyping?: boolean;
+  highlightTitleOnType?: boolean;
 }
 export interface Skill extends Doc { group: string; name: string }
 export interface Project extends Doc {

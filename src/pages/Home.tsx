@@ -16,14 +16,18 @@ export default function Home() {
   const toggleProject = (key: string, n: number) =>
     setClosed((prev) => ({ ...prev, [key]: isOpen(key, n) }));
 
+  const keyboardTyping = s.keyboardTyping !== false;
+  const highlightTitleOnType = keyboardTyping && s.highlightTitleOnType !== false;
+
   useEffect(() => {
-    if (!s.name.length || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!keyboardTyping || !s.name.length || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const id = setInterval(() => setStep((prev) => (prev + 1) % s.name.length), 500);
     return () => clearInterval(id);
-  }, [s.name]);
+  }, [keyboardTyping, s.name]);
 
-  const activeChar = s.name[step] ?? "";
-  const activeLetterIndex = activeChar === " " ? -1 : s.name.slice(0, step).replace(/ /g, "").length;
+  const activeChar = keyboardTyping ? (s.name[step] ?? "") : "";
+  const activeLetterIndex =
+    !highlightTitleOnType || activeChar === " " ? -1 : s.name.slice(0, step).replace(/ /g, "").length;
 
   return (
     <>

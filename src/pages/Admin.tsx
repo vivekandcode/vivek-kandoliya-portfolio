@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { api } from "../lib/api";
 import { img } from "../lib/cloudinary";
-import type { Achievement, GalleryItem, Project, Skill } from "../types";
+import type { Achievement, GalleryItem, Project, Settings, Skill } from "../types";
 
 const btn = "rounded-lg border-2 border-ink px-3 py-1 font-semibold hover:bg-sun disabled:opacity-40";
 const input = "rounded-lg border-2 border-ink bg-paper px-3 py-1.5";
@@ -356,6 +356,48 @@ function MilestonesManager() {
   );
 }
 
+function AnimationSettings() {
+  const [settings, setSettings] = useState<Settings | null>(null);
+
+  useEffect(() => {
+    api.content().then((c) => setSettings(c.settings));
+  }, []);
+
+  if (!settings) return null;
+
+  const keyboardTyping = settings.keyboardTyping !== false;
+  const highlightTitleOnType = settings.highlightTitleOnType !== false;
+
+  const update = async (patch: Partial<Settings>) => {
+    const next = { ...settings, ...patch };
+    setSettings(next);
+    await api.saveSettings(next);
+  };
+
+  return (
+    <section className="grid gap-3 rounded-xl border-2 border-ink bg-paper p-4">
+      <h2 className="font-display text-2xl font-extrabold">Animations</h2>
+      <label className="flex cursor-pointer items-center gap-3 font-medium">
+        <input
+          type="checkbox"
+          checked={keyboardTyping}
+          onChange={(e) => update({ keyboardTyping: e.target.checked })}
+        />
+        Keyboard type animation
+      </label>
+      <label className={`flex items-center gap-3 font-medium ${keyboardTyping ? "cursor-pointer" : "cursor-not-allowed opacity-50"}`}>
+        <input
+          type="checkbox"
+          checked={highlightTitleOnType}
+          disabled={!keyboardTyping}
+          onChange={(e) => update({ highlightTitleOnType: e.target.checked })}
+        />
+        Highlight title text on type animation
+      </label>
+    </section>
+  );
+}
+
 export default function Admin() {
   const [state, setState] = useState<"loading" | "out" | "in">("loading");
   useEffect(() => { api.me().then((r) => setState(r.admin ? "in" : "out")).catch(() => setState("out")); }, []);
@@ -372,6 +414,7 @@ export default function Admin() {
           <button className={btn} onClick={async () => { await api.logout(); setState("out"); }}>Log out</button>
         </span>
       </header>
+      <AnimationSettings />
       <SkillsManager />
       <ProjectsManager />
       <MilestonesManager />
