@@ -1,10 +1,8 @@
-import type { Config } from "@netlify/functions";
 import { getDb } from "./_lib/db";
 import { json } from "./_lib/http";
 
 // Public: visitors can submit a review; it stays hidden until you approve it in /admin.
-export default async (req: Request) => {
-  if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
+export async function POST(req: Request) {
   const b = (await req.json()) as Record<string, string>;
   if (b.website) return json({ ok: true }); // honeypot: bots fill this hidden field
 
@@ -21,6 +19,4 @@ export default async (req: Request) => {
     position: Date.now(),
   });
   return json({ ok: true }, 201);
-};
-
-export const config: Config = { path: "/api/review" };
+}

@@ -1,9 +1,8 @@
-import type { Config } from "@netlify/functions";
 import { getDb } from "./_lib/db";
 import { json } from "./_lib/http";
 
 // Public: everything the homepage needs in a single, CDN-cached call.
-export default async () => {
+export async function GET() {
   const db = await getDb();
   const list = (name: string, filter: object = {}) =>
     db.collection(name).find(filter).sort({ position: 1 }).toArray();
@@ -22,6 +21,4 @@ export default async () => {
     200,
     { "Cache-Control": "public, max-age=0, s-maxage=60, stale-while-revalidate=300" },
   );
-};
-
-export const config: Config = { path: "/api/content" };
+}

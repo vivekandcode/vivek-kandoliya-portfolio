@@ -1,9 +1,8 @@
-import type { Config } from "@netlify/functions";
 import { ObjectId } from "mongodb";
 import { v2 as cloudinary } from "cloudinary";
-import { getDb } from "./_lib/db";
-import { isAdmin } from "./_lib/auth";
-import { json } from "./_lib/http";
+import { getDb } from "../_lib/db";
+import { isAdmin } from "../_lib/auth";
+import { json } from "../_lib/http";
 
 const COLLECTIONS = ["skills", "projects", "achievements", "gallery", "reviews"];
 
@@ -19,7 +18,7 @@ cloudinary.config({
     PUT    /api/admin/:collection/:id        update
     DELETE /api/admin/:collection/:id        delete (gallery also removes from Cloudinary)
     PUT    /api/admin/settings               upsert site settings                     */
-export default async (req: Request) => {
+async function handle(req: Request) {
   if (!(await isAdmin(req))) return json({ error: "Unauthorized" }, 401);
 
   const [, , , name, id] = new URL(req.url).pathname.split("/");
@@ -68,6 +67,9 @@ export default async (req: Request) => {
     return json({ ok: true });
   }
   return json({ error: "Method not allowed" }, 405);
-};
+}
 
-export const config: Config = { path: "/api/admin/*" };
+export const GET = handle;
+export const POST = handle;
+export const PUT = handle;
+export const DELETE = handle;
