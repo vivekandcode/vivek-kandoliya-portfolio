@@ -1,3 +1,7 @@
+# Dependencies & build output
+node_modules
+dist
+
 # Local Netlify / Vercel folders
 .netlify
 .vercel
